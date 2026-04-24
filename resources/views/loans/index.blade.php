@@ -4,7 +4,7 @@
 <h1 class="text-3xl font-bold mb-6" style="color: #374151;">Data Peminjaman</h1>
 
 <a href="{{ route('loans.create') }}" class="inline-block mb-4 px-4 py-2 rounded font-semibold" style="background-color: #CDEDEA; color: #374151;">
-    + Pinjam Alat
+    + Pinjam Buku
 </a>
 
 <div class="overflow-x-auto rounded shadow" style="background-color: #FFF7E6;">
@@ -12,7 +12,7 @@
     <thead style="background-color: #DCEBFA;">
         <tr>
             <th class="px-4 py-2" style="color: #374151;">Nama</th>
-            <th class="px-4 py-2" style="color: #374151;">Alat</th>
+            <th class="px-4 py-2" style="color: #374151;">Buku</th>
             <th class="px-4 py-2" style="color: #374151;">Jumlah</th>
             <th class="px-4 py-2" style="color: #374151;">Tanggal</th>
             <th class="px-4 py-2" style="color: #374151;">Status</th>
@@ -23,7 +23,7 @@
         @foreach($loans as $loan)
         <tr class="border-b text-center">
             <td class="px-4 py-2">{{ $loan->nama_peminjam }}</td>
-            <td class="px-4 py-2">{{ $loan->tool->nama_alat }}</td>
+            <td class="px-4 py-2">{{ $loan->book->judul ?? 'Buku dihapus' }}</td>
             <td class="px-4 py-2">{{ $loan->jumlah }}</td>
             <td class="px-4 py-2">{{ $loan->tanggal_pinjam }}</td>
             <td class="px-4 py-2">
@@ -53,7 +53,7 @@
             <h2 style="font-size: 1.25rem; font-weight: bold; color: #374151;">Konfirmasi Pengembalian</h2>
             <button onclick="closeReturnModal()" style="color: #9CA3AF; cursor: pointer; font-size: 1.5rem;">×</button>
         </div>
-        <p style="margin-bottom: 1.5rem; color: #374151;">Kembalikan alat yang dipinjam oleh <strong id="loanName"></strong>?</p>
+        <p style="margin-bottom: 1.5rem; color: #374151;">Kembalikan buku yang dipinjam oleh <strong id="loanName"></strong>?</p>
         <div style="display: flex; gap: 0.75rem;">
             <form id="returnForm" method="POST" style="flex: 1;">
                 @csrf
@@ -71,7 +71,8 @@
 <script>
     function openReturnModal(id, name) {
         document.getElementById('loanName').textContent = name;
-        document.getElementById('returnForm').action = `/loans/${id}/return`;
+        let url = "{{ route('loans.return', ':id') }}";
+        document.getElementById('returnForm').action = url.replace(':id', id);
         document.getElementById('returnModal').style.display = 'flex';
     }
 

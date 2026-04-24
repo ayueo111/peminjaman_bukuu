@@ -1,4 +1,4 @@
-@extends('layouts.petugas')
+@extends('layouts.admin')
 
 @section('content')
 <h1 class="text-3xl font-bold mb-6" style="color: #374151;">Setujui Peminjaman</h1>
@@ -9,7 +9,7 @@
         <tr>
             <th class="px-4 py-2" style="color: #374151;">No</th>
             <th class="px-4 py-2" style="color: #374151;">Nama Peminjam</th>
-            <th class="px-4 py-2" style="color: #374151;">Alat</th>
+            <th class="px-4 py-2" style="color: #374151;">Buku</th>
             <th class="px-4 py-2" style="color: #374151;">Jumlah</th>
             <th class="px-4 py-2" style="color: #374151;">Tanggal Pinjam</th>
             <th class="px-4 py-2" style="color: #374151;">Status</th>
@@ -21,7 +21,7 @@
         <tr class="border-b text-center">
             <td class="px-4 py-2">{{ $index + 1 }}</td>
             <td class="px-4 py-2">{{ $loan->nama_peminjam }}</td>
-            <td class="px-4 py-2">{{ $loan->tool->nama_alat ?? '-' }}</td>
+            <td class="px-4 py-2">{{ $loan->book->judul ?? '-' }}</td>
             <td class="px-4 py-2">{{ $loan->jumlah }}</td>
             <td class="px-4 py-2">{{ $loan->tanggal_pinjam }}</td>
 
@@ -64,7 +64,7 @@
                     </span>
                     <br>
 
-                    <a href="{{ route('petugas.cetak-peminjaman', $loan->id) }}" target="_blank"
+                    <a href="{{ route('admin.cetak-peminjaman', $loan->id) }}" target="_blank"
                         class="px-2 py-1 rounded font-semibold text-sm inline-block mt-1"
                         style="background: #CDEDEA; color: #374151;">
                         🖨️ Cetak
@@ -116,7 +116,7 @@
 </div>
 
 <!-- Modal Reject -->
-<div id="rejectModal" style="display: none; position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center;">
+<div id="rejectModal" style="display: none; position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center; z-index: 50;">
     <div style="border-radius: 0.5rem; padding: 1.5rem; max-width: 28rem; background-color: #DCEBFA; border: 4px solid #CDEDEA;">
         <h2 class="text-lg font-bold mb-2">Tolak Peminjaman</h2>
         <p class="mb-4">Tolak peminjaman untuk <strong id="rejectName"></strong>?</p>
@@ -138,8 +138,8 @@
 </div>
 
 <script>
-const approveRouteTemplate = "{{ route('petugas.approve-loan', ['loan' => ':id']) }}";
-const rejectRouteTemplate = "{{ route('petugas.reject-loan', ['loan' => ':id']) }}";
+const approveRouteTemplate = "{{ route('admin.approve-loan', ['loan' => ':id']) }}";
+const rejectRouteTemplate = "{{ route('admin.reject-loan', ['loan' => ':id']) }}";
 
 function openApproveModal(id, name) {
     document.getElementById('approveName').textContent = name;

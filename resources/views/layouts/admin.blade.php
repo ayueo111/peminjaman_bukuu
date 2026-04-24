@@ -34,10 +34,10 @@
                 <p class="text-xs font-bold uppercase" style="color: #374151; opacity: 0.6;">Master Data</p>
             </div>
 
-            <a href="{{ route('tools.index') }}"
+            <a href="{{ route('books.index') }}"
                class="block px-4 py-2 rounded transition font-semibold border-l-4"
-               style="{{ request()->is('tools*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #2e004f; border-color: transparent;' }}">
-                📦 Data Alat
+               style="{{ request()->is('books*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #2e004f; border-color: transparent;' }}">
+                📦 Data Buku
             </a>
 
             <a href="{{ route('categories.index') }}"
@@ -53,15 +53,23 @@
 
             <a href="{{ route('loans.index') }}"
                class="block px-4 py-2 rounded transition font-semibold border-l-4"
-               style="{{ request()->is('loans*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
+               style="{{ request()->is('loans*') && !request()->is('admin/approve-loans*') && !request()->is('admin/validate-returns*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
                 🔄 Data Peminjamaan
             </a>
+
+            <a href="{{ route('admin.approve-loans') }}"
+               class="block px-4 py-2 rounded transition font-semibold border-l-4"
+               style="{{ request()->is('admin/approve-loans*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
+                ✅ Persetujuan Peminjaman
+            </a>
+
 
             <a href="{{ route('returns.index') }}"
                class="block px-4 py-2 rounded transition font-semibold border-l-4"
                style="{{ request()->is('returns*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
-                ↩️ Pengembalian
+                🔄 Riwayat Pengembalian
             </a>
+
 
             <!-- ADMINISTRATOR -->
             <div class="mt-4 pt-2">

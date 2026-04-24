@@ -9,7 +9,7 @@
                 ← Kembali ke Daftar Peminjaman
             </a>
             <h1 class="text-3xl font-bold text-gray-900">Pembayaran Denda</h1>
-            <p class="text-gray-600 mt-2">Alat: <strong>{{ $loan->tool->nama }}</strong></p>
+            <p class="text-gray-600 mt-2">Buku: <strong>{{ $loan->book->nama }}</strong></p>
         </div>
 
         <!-- Info Denda -->
@@ -27,8 +27,8 @@
                     </p>
                 </div>
                 <div class="bg-red-50 p-4 rounded-lg">
-                    <p class="text-gray-600 text-sm">Status Alat</p>
-                    <p class="text-lg font-semibold text-red-900 capitalize">{{ $loan->status_alat ?? 'Belum ada data' }}</p>
+                    <p class="text-gray-600 text-sm">Status Buku</p>
+                    <p class="text-lg font-semibold text-red-900 capitalize">{{ $loan->status_buku ?? 'Belum ada data' }}</p>
                 </div>
                 <div class="bg-red-50 p-4 rounded-lg">
                     <p class="text-gray-600 text-sm">Total Denda</p>
@@ -47,8 +47,8 @@
             <!-- Info Penting -->
             <div class="mb-6 p-4 bg-blue-50 border-2 border-blue-200 rounded-lg">
                 <p class="text-sm text-blue-900">
-                    <strong>ℹ️ Penting:</strong> Setelah Anda mengajukan pembayaran, petugas akan memverifikasi pembayaran Anda. 
-                    Denda baru dianggap lunas setelah pembayaran terverifikasi oleh petugas.
+                    <strong>ℹ️ Penting:</strong> Setelah Anda mengajukan pembayaran, admin akan memverifikasi pembayaran Anda. 
+                    Denda baru dianggap lunas setelah pembayaran terverifikasi oleh admin.
                 </p>
             </div>
 
@@ -77,7 +77,7 @@
                 <select name="metode_pembayaran" id="metodePembayaran" 
                         class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 @error('metode_pembayaran') border-red-500 @enderror">
                     <option value="">Pilih Metode Pembayaran</option>
-                    <option value="tunai">Tunai (Bayar langsung ke petugas)</option>
+                    <option value="tunai">Tunai (Bayar langsung ke admin)</option>
                     <option value="transfer">Transfer Bank (Upload bukti transfer)</option>
                 </select>
                 @error('metode_pembayaran')
@@ -112,7 +112,7 @@
         <!-- Catatan -->
         <div class="mt-6 bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4">
             <p class="text-sm text-yellow-800">
-                <strong>📝 Catatan:</strong> Setelah mengajukan pembayaran, petugas akan memverifikasi bukti pembayaran Anda. 
+                <strong>📝 Catatan:</strong> Setelah mengajukan pembayaran, admin akan memverifikasi bukti pembayaran Anda. 
                 Denda akan dihapus setelah pembayaran terverifikasi.
             </p>
         </div>

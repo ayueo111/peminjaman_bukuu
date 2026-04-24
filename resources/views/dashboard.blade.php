@@ -9,12 +9,12 @@
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Total Alat -->
+        <!-- Total Buku -->
         <div class="rounded-lg shadow-lg p-6 text-white transform hover:scale-105 transition" style="background-color: #FFF1E6;">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-semibold opacity-90" style="color: #374151;">Total Alat</p>
-                    <p class="text-3xl font-bold mt-2" style="color: #374151;">{{ \App\Models\Tool::count() }}</p>
+                    <p class="text-sm font-semibold opacity-90" style="color: #374151;">Total Buku</p>
+                    <p class="text-3xl font-bold mt-2" style="color: #374151;">{{ \App\Models\Book::count() }}</p>
                 </div>
                 <div class="text-5xl opacity-60">📦</div>
             </div>
@@ -31,11 +31,11 @@
             </div>
         </div>
 
-        <!-- Alat Dipinjam -->
+        <!-- Buku Dipinjam -->
         <div class="rounded-lg shadow-lg p-6 text-white transform hover:scale-105 transition" style="background-color: #FFF1E6;">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-semibold opacity-90" style="color: #374151;">Alat Dipinjam</p>
+                    <p class="text-sm font-semibold opacity-90" style="color: #374151;">Buku Dipinjam</p>
                     <p class="text-3xl font-bold mt-2" style="color: #374151;">
                         {{ \App\Models\Loan::whereNull('tanggal_kembali')->count() }}
                     </p>
@@ -66,7 +66,7 @@
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
                         <div>
                             <p class="font-semibold text-gray-800">{{ $loan->nama_peminjam }}</p>
-                            <p class="text-sm text-gray-500">{{ $loan->tool->nama_alat ?? 'Alat' }}</p>
+                            <p class="text-sm text-gray-500">{{ $loan->book->judul ?? 'Buku' }}</p>
                         </div>
                         <span class="text-xs font-semibold px-3 py-1 rounded-full 
                             {{ $loan->tanggal_kembali ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
@@ -79,22 +79,22 @@
             </div>
         </div>
 
-        <!-- Available Tools -->
+        <!-- Available Books -->
         <div class="rounded-lg shadow-lg p-6" style="background-color: #DCEBFA;">
-            <h2 class="text-xl font-bold mb-4" style="color: #374151;">Alat Tersedia</h2>
+            <h2 class="text-xl font-bold mb-4" style="color: #374151;">Buku Tersedia</h2>
             <div class="space-y-3">
-                @forelse(\App\Models\Tool::where('stok', '>', 0)->take(3)->get() as $tool)
+                @forelse(\App\Models\Book::where('stok', '>', 0)->take(3)->get() as $book)
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
                         <div>
-                            <p class="font-semibold text-gray-800">{{ $tool->nama_alat }}</p>
-                            <p class="text-sm text-gray-500">Stok: {{ $tool->stok }}</p>
+                            <p class="font-semibold text-gray-800">{{ $book->judul }}</p>
+                            <p class="text-sm text-gray-500">Stok: {{ $book->stok }}</p>
                         </div>
                         <span class="text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-800">
                             Tersedia
                         </span>
                     </div>
                 @empty
-                    <p class="text-gray-500 text-center py-4">Tidak ada alat tersedia</p>
+                    <p class="text-gray-500 text-center py-4">Tidak ada buku tersedia</p>
                 @endforelse
             </div>
         </div>

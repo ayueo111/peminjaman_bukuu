@@ -147,7 +147,7 @@ class DendaPaymentController extends Controller
     public function verify(Request $request, DendaPayment $dendaPayment)
     {
         // Authorize - hanya petugas
-        if (auth()->user()->role !== 'petugas') {
+        if (auth()->user()->role !== 'admin') {
             abort(403, 'Hanya petugas yang dapat memverifikasi');
         }
 
@@ -181,7 +181,7 @@ class DendaPaymentController extends Controller
             ActivityHelper::log(
                 auth()->user(),
                 'Verifikasi pembayaran denda',
-                'Petugas memverifikasi pembayaran denda dari ' . $dendaPayment->loan->user->name,
+                'Admin memverifikasi pembayaran denda dari ' . $dendaPayment->loan->user->name,
                 'update',
                 'DendaPayment',
                 $dendaPayment->id
@@ -199,7 +199,7 @@ class DendaPaymentController extends Controller
             ActivityHelper::log(
                 auth()->user(),
                 'Menolak pembayaran denda',
-                'Petugas menolak pembayaran denda dari ' . $dendaPayment->loan->user->name,
+                'Admin menolak pembayaran denda dari ' . $dendaPayment->loan->user->name,
                 'update',
                 'DendaPayment',
                 $dendaPayment->id
@@ -245,7 +245,7 @@ class DendaPaymentController extends Controller
             ActivityHelper::log(
                 auth()->user(),
                 'Verifikasi pembayaran denda',
-                'Petugas memverifikasi pembayaran denda dari ' . $siswaName,
+                'Admin memverifikasi pembayaran denda dari ' . $siswaName,
                 'update',
                 'DendaPayment',
                 $dendaPayment->id
@@ -268,7 +268,7 @@ class DendaPaymentController extends Controller
             ActivityHelper::log(
                 auth()->user(),
                 'Menolak pembayaran denda',
-                'Petugas menolak pembayaran denda dari ' . $siswaName,
+                'Admin menolak pembayaran denda dari ' . $siswaName,
                 'update',
                 'DendaPayment',
                 $dendaPayment->id
@@ -336,7 +336,7 @@ class DendaPaymentController extends Controller
     public function cetakBuktiPembayaran(DendaPayment $dendaPayment)
     {
         // Authorize - hanya siswa pemilik atau petugas
-        if ($dendaPayment->loan->user_id !== auth()->id() && auth()->user()->role !== 'petugas') {
+        if ($dendaPayment->loan->user_id !== auth()->id() && auth()->user()->role !== 'admin') {
             abort(403, 'Unauthorized');
         }
 
@@ -358,7 +358,7 @@ class DendaPaymentController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        return view('petugas.verify-denda-payments', compact('pendingPayments'));
+        return view('admin.verify-denda-payments', compact('pendingPayments'));
     }
 
     /**

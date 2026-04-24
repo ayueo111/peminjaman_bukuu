@@ -42,7 +42,6 @@
                 <option value="">-- Pilih Role --</option>
                 <option value="admin">Admin</option>
                 <option value="siswa">Siswa</option>
-                <option value="petugas">Petugas</option>
             </select>
             @error('role')
                 <span class="text-sm" style="color: #e74c3c;">{{ $message }}</span>

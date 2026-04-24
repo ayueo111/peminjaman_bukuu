@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Loan;
-use App\Models\Tool;
+use App\Models\Book;
 use App\Helpers\ActivityHelper;
 use Illuminate\Http\Request;
 
@@ -12,41 +12,50 @@ class LoanController extends Controller
     // Tampilkan semua peminjaman
     public function index()
     {
-        $loans = Loan::with('tool')->get();
+        $loans = Loan::with('book')->get();
         return view('loans.index', compact('loans'));
     }
 
     // Form peminjaman
     public function create()
     {
-        $tools = Tool::all();
-        return view('loans.create', compact('tools'));
+        $books = Book::all();
+        return view('loans.create', compact('books'));
     }
 
     // USER mengajukan peminjaman (status = pending)
     public function store(Request $request)
     {
         $request->validate([
-            'tool_id' => 'required|exists:tools,id',
+            'book_id' => 'required|exists:books,id',
             'jumlah' => 'required|integer|min:1',
             'tanggal_pinjam' => 'required|date'
         ]);
 
-        $tool = Tool::findOrFail($request->tool_id);
+        $book = Book::findOrFail($request->book_id);
 
-        if ($request->jumlah > $tool->stok) {
+        if ($request->jumlah > $book->stok) {
             return back()->with('error', 'Stok tidak cukup');
         }
 
-        // Cek apakah user siswa atau admin
-        $isAdmin = auth()->user()->role === 'admin';
-        $redirectRoute = $isAdmin ? 'loans.index' : 'siswa.loans.index';
+        // Cek apakah ada pinjaman yang terlambat (hanya untuk siswa)
+        if (auth()->user()->role === 'siswa') {
+            $overdueLoans = Loan::where('user_id', auth()->id())
+                ->where('status', 'approved')
+                ->whereNotNull('tanggal_kembali_target')
+                ->where('tanggal_kembali_target', '<', now())
+                ->exists();
+
+            if ($overdueLoans) {
+                return back()->with('error', 'Anda memiliki buku yang terlambat dikembalikan. Silakan kembalikan buku tersebut sebelum meminjam buku baru.');
+            }
+        }
 
         // Jangan set deadline di sini, petugas yang akan set saat approve
         Loan::create([
             'nama_peminjam' => auth()->user()->name,
             'user_id' => auth()->id(),
-            'tool_id' => $request->tool_id,
+            'book_id' => $request->book_id,
             'jumlah' => $request->jumlah,
             'tanggal_pinjam' => $request->tanggal_pinjam,
             'tanggal_kembali_target' => null,  // Akan diset saat petugas approve
@@ -55,7 +64,9 @@ class LoanController extends Controller
         ]);
         
         // Catat aktivitas
-        ActivityHelper::log('CREATE_PEMINJAMAN', "Ajukan peminjaman alat: {$tool->nama_alat}");
+        ActivityHelper::log('CREATE_PEMINJAMAN', "Ajukan peminjaman buku: {$book->judul}");
+
+        $redirectRoute = auth()->user()->role === 'siswa' ? 'siswa.loans.index' : 'loans.index';
 
         return redirect()->route($redirectRoute)->with('success', 'Peminjaman berhasil diajukan, menunggu persetujuan');
     }
@@ -68,13 +79,17 @@ class LoanController extends Controller
         ]);
 
         $loan = Loan::findOrFail($id);
-        $tool = $loan->tool;
+        $book = $loan->book;
 
         if ($loan->status != 'pending') {
             return back();
         }
 
-        if ($loan->jumlah > $tool->stok) {
+        if (!$book) {
+            return back()->with('error', 'Data buku tidak ditemukan atau sudah dihapus');
+        }
+
+        if ($loan->jumlah > $book->stok) {
             return back()->with('error', 'Stok tidak cukup');
         }
 
@@ -86,10 +101,10 @@ class LoanController extends Controller
         $loan->tanggal_kembali_target = $tanggal_kembali_target;
         $loan->save();
 
-        $tool->stok -= $loan->jumlah;
-        $tool->save();
+        $book->stok -= $loan->jumlah;
+        $book->save();
 
-        ActivityHelper::log('APPROVE_PEMINJAMAN', "Setujui peminjaman {$tool->nama_alat} sampai " . $tanggal_kembali_target->format('d M Y'));
+        ActivityHelper::log('APPROVE_PEMINJAMAN', "Setujui peminjaman {$book->judul} sampai " . $tanggal_kembali_target->format('d M Y'));
 
         return back()->with('success', 'Peminjaman disetujui sampai ' . $tanggal_kembali_target->format('d M Y'));
     }
@@ -113,42 +128,65 @@ class LoanController extends Controller
             return back()->with('error', 'Belum disetujui atau sudah dikembalikan');
         }
 
-        $tool = $loan->tool;
-        $tool->stok += $loan->jumlah;
-        $tool->save();
+        $book = $loan->book;
+        if ($book) {
+            $book->stok += $loan->jumlah;
+            $book->save();
+        }
 
-        $loan->status = 'returned';
+        $loan->status = 'selesai';
         $loan->tanggal_kembali = now();
         $loan->save();
 
-        return back()->with('success', 'Alat berhasil dikembalikan');
+        return back()->with('success', 'Buku berhasil dikembalikan');
     }
 
     // Halaman pengembalian
     public function returns()
     {
-        $loans = Loan::with('tool')->whereNull('tanggal_kembali')->get();
+        $loans = Loan::with('book')->whereNull('tanggal_kembali')->get();
         return view('returns.index', compact('loans'));
     }
 
     // Proses pengembalian dari halaman returns
-    public function processReturn($id)
+    public function processReturn(Request $request, Loan $loan)
     {
-        $loan = Loan::findOrFail($id);
+        try {
+            if (!in_array($loan->status, ['approved', 'waiting_return'])) {
+                return back()->with('error', 'Peminjaman ini tidak bisa dikembalikan');
+            }
 
-        if ($loan->status != 'approved') {
-            return back()->with('error', 'Peminjaman ini tidak bisa dikembalikan');
+            $request->validate([
+                'status_buku' => 'required|in:baik,hilang',
+                'denda' => 'nullable|numeric|min:0',
+                'alasan_denda' => 'nullable|string'
+            ]);
+
+            $book = $loan->book;
+            // Jika kondisi BAIK, stok dikembalikan
+            if ($request->status_buku == 'baik' && $book) {
+                $book->stok += $loan->jumlah;
+                $book->save();
+            }
+            // Jika HILANG, stok TIDAK dikembalikan (karena buku fisik hilang)
+
+            $loan->status = 'selesai';
+            $loan->status_buku = $request->status_buku;
+            $loan->denda = $request->denda ?? 0;
+            $loan->alasan_denda = $request->alasan_denda;
+            $loan->tanggal_kembali = now();
+            $loan->save();
+
+            $msg = 'Buku berhasil diterima kembali.';
+            if ($request->status_buku == 'hilang') {
+                $msg .= ' Status: HILANG. Denda: Rp ' . number_format($loan->denda, 0, ',', '.');
+            }
+
+            return back()->with('success', $msg);
+        } catch (\Exception $e) {
+            \Log::error('Gagal terima kembali: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
-
-        $tool = $loan->tool;
-        $tool->stok += $loan->jumlah;
-        $tool->save();
-
-        $loan->status = 'returned';
-        $loan->tanggal_kembali = now();
-        $loan->save();
-
-        return redirect()->route('returns.index')->with('success', 'Alat berhasil diterima kembali');
     }
 
     // Update alasan kerusakan/hilang dari siswa
@@ -168,5 +206,26 @@ class LoanController extends Controller
         ]);
 
         return back()->with('success', 'Laporan kerusakan/hilang berhasil disimpan');
+    }
+
+    // SISWA mengajukan pengembalian (status = waiting_return)
+    public function requestReturn(Loan $loan)
+    {
+        // Validasi: hanya siswa yang meminjam yang bisa request
+        if (auth()->id() !== $loan->user_id) {
+            return back()->with('error', 'Tidak authorized');
+        }
+
+        if ($loan->status !== 'approved') {
+            return back()->with('error', 'Peminjaman ini tidak bisa dikembalikan');
+        }
+
+        $loan->update([
+            'status' => 'waiting_return'
+        ]);
+
+        ActivityHelper::log('RETURN_REQUEST', "Ajukan pengembalian buku: {$loan->book->judul}");
+
+        return back()->with('success', 'Permintaan pengembalian berhasil diajukan, menunggu verifikasi admin');
     }
 }

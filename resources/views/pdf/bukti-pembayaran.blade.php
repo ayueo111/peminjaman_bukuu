@@ -129,7 +129,7 @@
     <div class="container">
         <div class="header">
             <h1>BUKTI PEMBAYARAN DENDA</h1>
-            <p>Perpustakaan & Manajemen Alat</p>
+            <p>Perpustakaan & Manajemen Buku</p>
             <p>Nomor Bukti: {{ $payment->id }}</p>
         </div>
 
@@ -147,7 +147,7 @@
                 </div>
                 <div class="info-row">
                     <div class="info-label">Jurusan</div>
-                    <div class="info-value">: {{ $payment->loan->user->jurusan ?? '-' }}</div>
+                    <div class="info-value">: {{ $payment->loan->user->kategori ?? '-' }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Email</div>
@@ -163,8 +163,8 @@
                     <div class="info-value">: {{ $payment->loan->id }}</div>
                 </div>
                 <div class="info-row">
-                    <div class="info-label">Alat/Barang</div>
-                    <div class="info-value">: {{ $payment->loan->tool->name }}</div>
+                    <div class="info-label">Buku/Barang</div>
+                    <div class="info-value">: {{ $payment->loan->book->name }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Tanggal Peminjaman</div>
@@ -221,7 +221,7 @@
                 @if($payment->verified_by)
                     <div class="info-row">
                         <div class="info-label">Diverifikasi Oleh</div>
-                        <div class="info-value">: {{ $payment->verifiedBy->name ?? 'Petugas' }}</div>
+                        <div class="info-value">: {{ $payment->verifiedBy->name ?? 'Admin' }}</div>
                     </div>
                 @endif
                 @if($payment->tanggal_verifikasi)
@@ -264,7 +264,7 @@
                     @if($payment->sisa_denda > 0)
                         ✓ Masih ada sisa denda sebesar Rp {{ number_format($payment->sisa_denda, 0, ',', '.') }}<br/>
                     @endif
-                    ✓ Untuk informasi lebih lanjut, hubungi petugas perpustakaan
+                    ✓ Untuk informasi lebih lanjut, hubungi admin perpustakaan
                 </p>
             </div>
         </div>

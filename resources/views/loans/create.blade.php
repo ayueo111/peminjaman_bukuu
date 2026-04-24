@@ -3,7 +3,7 @@
 @section('content')
 
 <div class="mb-4 flex items-center justify-between">
-    <h1 class="text-3xl font-bold" style="color: #374151;">Form Peminjaman Alat</h1>
+    <h1 class="text-3xl font-bold" style="color: #374151;">Form Peminjaman Buku</h1>
     <a href="{{ route('loans.index') }}" class="px-4 py-2 rounded font-semibold" style="background-color: #CDEDEA; color: #374151;">
         ← Kembali
     </a>
@@ -36,13 +36,13 @@
         </div>
 
         <div>
-            <label class="block text-sm font-semibold mb-2" style="color: #374151;">Pilih Alat</label>
-            <select name="tool_id" required
+            <label class="block text-sm font-semibold mb-2" style="color: #374151;">Pilih Buku</label>
+            <select name="book_id" required
                     class="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200">
-                <option value="">-- Pilih Alat --</option>
-                @foreach($tools as $tool)
-                    <option value="{{ $tool->id }}" {{ old('tool_id') == $tool->id ? 'selected' : '' }}>
-                        {{ $tool->nama_alat }} (Stok: {{ $tool->stok }})
+                <option value="">-- Pilih Buku --</option>
+                @foreach($books as $book)
+                    <option value="{{ $book->id }}" {{ old('book_id') == $book->id ? 'selected' : '' }}>
+                        {{ $book->judul }} (Stok: {{ $book->stok }})
                     </option>
                 @endforeach
             </select>

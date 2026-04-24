@@ -1,4 +1,4 @@
-@extends('layouts.petugas')
+@extends('layouts.admin')
 
 @section('content')
 <div class="p-6" style="background-color: #FFF7E6;">
@@ -24,7 +24,7 @@
                         <tr>
                             <th class="px-6 py-3 text-left text-sm font-semibold">No</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Siswa</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold">Alat</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold">Buku</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Jumlah Denda</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Jumlah Bayar</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Metode</th>
@@ -37,7 +37,7 @@
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ $loop->iteration }}</td>
                                 <td class="px-6 py-4 text-sm font-semibold text-gray-900">{{ $payment->loan->user->name }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-700">{{ $payment->loan->tool->nama }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-700">{{ $payment->loan->book->nama }}</td>
                                 <td class="px-6 py-4 text-sm font-semibold text-red-600">Rp {{ number_format($payment->jumlah_denda, 0, ',', '.') }}</td>
                                 <td class="px-6 py-4 text-sm font-semibold text-blue-600">Rp {{ number_format($payment->jumlah_bayar, 0, ',', '.') }}</td>
                                 <td class="px-6 py-4 text-sm capitalize">{{ $payment->metode_pembayaran }}</td>
@@ -129,7 +129,7 @@
         document.getElementById('catatan').value = '';
         document.getElementById('catatanContainer').style.display = 'none';
 
-        document.getElementById('verifyForm').action = `/petugas/denda-payments/${paymentId}/verify`;
+        document.getElementById('verifyForm').action = `/admin/denda-payments/${paymentId}/verify`;
 
         if (buktiPembayaran) {
             document.getElementById('buktiPreview').style.display = 'block';

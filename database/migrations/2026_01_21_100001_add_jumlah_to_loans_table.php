@@ -9,7 +9,7 @@ return new class extends Migration {
     {
         Schema::table('loans', function (Blueprint $table) {
             if (!Schema::hasColumn('loans', 'jumlah')) {
-                $table->integer('jumlah')->default(1)->after('tool_id');
+                $table->integer('jumlah')->default(1)->after('book_id');
             }
         });
     }

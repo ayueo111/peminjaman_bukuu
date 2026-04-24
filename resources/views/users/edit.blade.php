@@ -42,7 +42,6 @@
             <select name="role" required class="w-full px-3 py-2 border border-gray-300 rounded" style="background-color: #CDEDEA;">
                 <option value="admin" {{ $user->role === 'admin' ? 'selected' : '' }}>Admin</option>
                 <option value="siswa" {{ $user->role === 'siswa' ? 'selected' : '' }}>Siswa</option>
-                <option value="petugas" {{ $user->role === 'petugas' ? 'selected' : '' }}>Petugas</option>
             </select>
             @error('role')
                 <span class="text-sm" style="color: #e74c3c;">{{ $message }}</span>

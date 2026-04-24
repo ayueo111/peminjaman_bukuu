@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
         <div class="w-full max-w-2xl bg-white shadow-xl rounded-2xl overflow-hidden">
-            <!-- Top - Tools Illustration -->
+            <!-- Top - Books Illustration -->
            
             <!-- Bottom - Form -->
             <div class="px-6 py-8 sm:px-12 sm:py-10">

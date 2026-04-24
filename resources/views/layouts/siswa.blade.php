@@ -26,10 +26,10 @@
                 <p class="text-xs font-bold uppercase" style="color: #374151; opacity: 0.6;">Menu</p>
             </div>
 
-            <a href="{{ route('siswa.tools') }}" 
+            <a href="{{ route('siswa.books') }}" 
                class="block px-3 py-2 rounded transition font-semibold border-l-4"
-               style="{{ request()->is('tools*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
-                📦 Daftar Alat
+               style="{{ request()->is('books*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
+                📦 Daftar Buku
             </a>
 
             <a href="{{ route('siswa.loans.create') }}" 
@@ -41,7 +41,7 @@
             <a href="{{ route('siswa.loans.index') }}" 
                class="block px-3 py-2 rounded transition font-semibold border-l-4"
                style="{{ request()->is('siswa/loans*') && !request()->is('siswa/loans/create*') && !request()->is('siswa/riwayat*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
-                ↩️ Kembalikan Alat
+                ↩️ Kembalikan Buku
             </a>
 
             <a href="{{ route('siswa.riwayat-peminjaman') }}" 
@@ -50,11 +50,6 @@
                 📚 Riwayat Peminjaman
             </a>
 
-            <a href="{{ route('siswa.denda-payments.index') }}" 
-               class="block px-3 py-2 rounded transition font-semibold border-l-4"
-               style="{{ request()->is('siswa/denda-payments*') ? 'background-color: #CDEDEA; color: #374151; border-color: #5B9FFF;' : 'color: #374151; border-color: transparent;' }}">
-                💰 Pembayaran Denda
-            </a>
         </nav>
 
         <form method="POST" action="{{ route('logout') }}" class="p-4">

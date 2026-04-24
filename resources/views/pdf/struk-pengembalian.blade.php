@@ -130,8 +130,8 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>STRUK PENGEMBALIAN ALAT/BARANG</h1>
-            <p>Perpustakaan & Manajemen Alat</p>
+            <h1>STRUK PENGEMBALIAN BUKU/BARANG</h1>
+            <p>Perpustakaan & Manajemen Buku</p>
             <p>Nomor Transaksi: {{ $loan->id }}</p>
         </div>
 
@@ -149,12 +149,12 @@
             <div class="section">
                 <div class="section-title">DATA PENGEMBALIAN</div>
                 <div class="info-row">
-                    <div class="info-label">Alat/Barang</div>
-                    <div class="info-value">: {{ $loan->tool->nama_alat ?? '-' }}</div>
+                    <div class="info-label">Buku/Barang</div>
+                    <div class="info-value">: {{ $loan->book->judul ?? '-' }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Kategori</div>
-                    <div class="info-value">: {{ $loan->tool->category->nama_kategori ?? '-' }}</div>
+                    <div class="info-value">: {{ $loan->book->category->nama_kategori ?? '-' }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Jumlah Dipinjam</div>
@@ -188,11 +188,11 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td>{{ $loan->tool->nama_alat ?? '-' }}</td>
+                            <td>{{ $loan->book->judul ?? '-' }}</td>
                             <td>{{ $loan->jumlah }}</td>
                             <td>
-                                <span class="status-badge status-{{ strtolower($loan->status_alat ?? 'baik') }}">
-                                    {{ ucfirst($loan->status_alat ?? 'baik') }}
+                                <span class="status-badge status-{{ strtolower($loan->status_buku ?? 'baik') }}">
+                                    {{ ucfirst($loan->status_buku ?? 'baik') }}
                                 </span>
                             </td>
                             <td>{{ $loan->alasan_denda ?? '-' }}</td>
@@ -212,7 +212,7 @@
                         </div>
                     @else
                         <div class="denda-row">
-                            <span>Status: Barang dalam kondisi baik</span>
+                            <span>Status: Barang dalam tahun baik</span>
                             <span><strong>Rp 0,-</strong></span>
                         </div>
                     @endif
@@ -231,7 +231,7 @@
                 <div class="section-title">VERIFIKASI PENGEMBALIAN</div>
                 <div class="info-row">
                     <div class="info-label">Diverifikasi Oleh</div>
-                    <div class="info-value">: Petugas Perpustakaan</div>
+                    <div class="info-value">: Admin Perpustakaan</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Tanggal Verifikasi</div>

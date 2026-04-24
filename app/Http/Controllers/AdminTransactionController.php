@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Loan;
-use App\Models\Tool;
+use App\Models\Book;
 use App\Helpers\DendaHelper;
 use App\Helpers\ActivityHelper;
 use Illuminate\Http\Request;
@@ -11,29 +11,27 @@ use Mail;
 use App\Mail\KirimStruk;
 use PDF;
 
-class PetugasController extends Controller
+class AdminTransactionController extends Controller
 {
-    // ================= TOOLS =================
-    public function toolsIndex()
-
+    // ================= BOOKS =================
+    public function booksIndex()
     {
-       
-        $tools = Tool::with(['loans' => function ($query) {
+        $books = Book::with(['loans' => function ($query) {
             $query->whereIn('status', ['tersedia', 'tidak tersedia']);
         }])->get();
 
-        foreach ($tools as $tool) {
-            $jumlahDipinjam = $tool->loans->sum('jumlah');
+        foreach ($books as $book) {
+            $jumlahDipinjam = $book->loans->sum('jumlah');
 
-            $tool->alat_dipinjam = $jumlahDipinjam;
-            $tool->stok_tersedia = $tool->stok - $jumlahDipinjam;
+            $book->buku_dipinjam = $jumlahDipinjam;
+            $book->stok_tersedia = $book->stok - $jumlahDipinjam;
         }
 
-        $totalStok = $tools->sum('stok'); // total semua stok
-        $totalStokTersedia = $tools->sum('stok_tersedia'); // total stok tersedia
+        $totalStok = $books->sum('stok'); // total semua stok
+        $totalStokTersedia = $books->sum('stok_tersedia'); // total stok tersedia
 
-        return view('petugas.tools', compact(
-            'tools',
+        return view('admin.books', compact(
+            'books',
             'totalStok',
             'totalStokTersedia'
         ));
@@ -42,12 +40,12 @@ class PetugasController extends Controller
     // ================= APPROVE =================
     public function approveLoanIndex()
     {
-        $loans = Loan::with(['user', 'tool'])
+        $loans = Loan::with(['user', 'book'])
             ->whereIn('status', ['pending', 'approved'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('petugas.approve-loans', compact('loans'));
+        return view('admin.approve-loans', compact('loans'));
     }
 
     public function approveLoan(Request $request, Loan $loan)
@@ -56,7 +54,6 @@ class PetugasController extends Controller
             'durasi_hari' => 'required|integer|min:1|max:90'
         ]);
 
-        // 🔥 FIX ERROR STRING → INT
         $durasi = (int) $validated['durasi_hari'];
 
         $tanggal_pinjam = \Carbon\Carbon::parse($loan->tanggal_pinjam);
@@ -67,27 +64,27 @@ class PetugasController extends Controller
             'tanggal_kembali_target' => $tanggal_kembali_target
         ]);
 
-        $loan->tool->stok -= $loan->jumlah;
-        $loan->tool->save();
+        $loan->book->stok -= $loan->jumlah;
+        $loan->book->save();
 
-        return redirect()->route('petugas.approve-loans')
+        return redirect()->route('admin.approve-loans')
             ->with('success', 'Peminjaman disetujui');
     }
 
     public function rejectLoan(Loan $loan)
     {
         $loan->delete();
-        return redirect()->route('petugas.approve-loans')->with('success', 'Peminjaman ditolak');
+        return redirect()->route('admin.approve-loans')->with('success', 'Peminjaman ditolak');
     }
 
     // ================= VALIDASI =================
     public function validateReturnIndex()
     {
-        $loans = Loan::where('status', 'approved')
-            ->with(['user', 'tool'])
+        $loans = Loan::whereIn('status', ['approved', 'waiting_return'])
+            ->with(['user', 'book'])
             ->get();
 
-        return view('petugas.validate-returns', compact('loans'));
+        return view('admin.validate-returns', compact('loans'));
     }
 
     public function validateReturn(Request $request, Loan $loan)
@@ -96,7 +93,6 @@ class PetugasController extends Controller
             'jumlah_kembali_baik' => 'required|integer|min:0',
             'jumlah_kembali_rusak' => 'required|integer|min:0',
             'jumlah_kembali_hilang' => 'required|integer|min:0',
-            'harga_barang' => 'nullable|numeric|min:0'
         ]);
 
         $baik = (int) $request->jumlah_kembali_baik;
@@ -109,38 +105,19 @@ class PetugasController extends Controller
             return back()->with('error', 'Jumlah tidak sesuai!');
         }
 
-        $harga = (int) ($request->harga_barang ?? 0);
-
-        $denda = 0;
-        $ket = [];
-
-        if ($rusak > 0 && $harga > 0) {
-            $d = $rusak * $harga * 0.5;
-            $denda += $d;
-            $ket[] = "Rusak Rp " . number_format($d);
-        }
-
-        if ($hilang > 0 && $harga > 0) {
-            $d = $hilang * $harga;
-            $denda += $d;
-            $ket[] = "Hilang Rp " . number_format($d);
-        }
-
         $loan->update([
             'tanggal_kembali' => now(),
             'jumlah_kembali_baik' => $baik,
             'jumlah_kembali_rusak' => $rusak,
             'jumlah_kembali_hilang' => $hilang,
-            'harga_barang' => $harga,
-            'denda' => $denda,
-            'alasan_denda' => implode(', ', $ket) ?: 'Tidak ada denda',
+            'denda' => $request->denda ?? 0,
             'status' => 'returned'
         ]);
 
         // stok balik
         if ($baik > 0) {
-            $loan->tool->stok += $baik;
-            $loan->tool->save();
+            $loan->book->stok += $baik;
+            $loan->book->save();
         }
 
         // 🔥 EMAIL + PDF
@@ -155,9 +132,10 @@ class PetugasController extends Controller
             \Log::error('Email gagal: ' . $e->getMessage());
         }
 
-        return redirect()->route('petugas.validate-returns')
+        return redirect()->route('admin.validate-returns')
             ->with('success', 'Validasi berhasil & email terkirim');
     }
+
 
     // ================= STRUK =================
     public function cetakStrukPengembalian(Loan $loan)
@@ -186,30 +164,30 @@ class PetugasController extends Controller
         $filter = $request->get('filter', 'all');
 
         if ($filter === 'pending') {
-            $loans = Loan::where('status', 'pending')->with(['user', 'tool'])->get();
+            $loans = Loan::where('status', 'pending')->with(['user', 'book'])->get();
         } elseif ($filter === 'approved') {
-            $loans = Loan::where('status', 'approved')->with(['user', 'tool'])->get();
+            $loans = Loan::where('status', 'approved')->with(['user', 'book'])->get();
         } elseif ($filter === 'rejected') {
-            $loans = Loan::where('status', 'rejected')->with(['user', 'tool'])->get();
+            $loans = Loan::where('status', 'rejected')->with(['user', 'book'])->get();
         } else {
-            $loans = Loan::with(['user', 'tool'])->get();
+            $loans = Loan::with(['user', 'book'])->get();
         }
 
-        return view('petugas.reports', compact('loans'));
+        return view('admin.reports', compact('loans'));
     }
 
     // ================= LAPORAN PEMINJAMAN =================
     public function laporanPeminjaman(Request $request)
     {
-        $query = Loan::where('status', 'returned')
-            ->with(['user', 'tool']);
+        $query = Loan::whereIn('status', ['returned', 'selesai'])
+            ->with(['user', 'book']);
 
         if ($request->filled('user_id')) {
             $query->where('user_id', $request->user_id);
         }
 
-        if ($request->filled('tool_id')) {
-            $query->where('tool_id', $request->tool_id);
+        if ($request->filled('book_id')) {
+            $query->where('book_id', $request->book_id);
         }
 
         if ($request->filled('tanggal_dari')) {
@@ -220,12 +198,11 @@ class PetugasController extends Controller
             $query->where('tanggal_pinjam', '<=', $request->tanggal_sampai);
         }
 
-        // 🔥 FIX ERROR total()
         $loans = $query->orderBy('tanggal_kembali', 'desc')->paginate(10);
 
         $users = \App\Models\User::where('role', 'siswa')->get();
-        $tools = Tool::all();
+        $books = Book::all();
 
-        return view('petugas.laporan-peminjaman', compact('loans', 'users', 'tools'));
+        return view('admin.laporan-peminjaman', compact('loans', 'users', 'books'));
     }
 }

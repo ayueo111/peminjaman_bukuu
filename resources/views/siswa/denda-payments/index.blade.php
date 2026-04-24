@@ -6,7 +6,7 @@
         <!-- Header -->
         <div class="mb-8">
             <h1 class="text-3xl font-bold text-gray-900 mb-2">Pembayaran Denda</h1>
-            <p class="text-gray-600">Kelola pembayaran denda untuk peminjaman alat Anda</p>
+            <p class="text-gray-600">Kelola pembayaran denda untuk peminjaman buku Anda</p>
         </div>
 
         <!-- Alert Total Denda -->

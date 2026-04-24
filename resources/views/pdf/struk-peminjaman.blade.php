@@ -102,8 +102,8 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>STRUK PEMINJAMAN ALAT/BARANG</h1>
-            <p>Manajemen Alat</p>
+            <h1>STRUK PEMINJAMAN BUKU/BARANG</h1>
+            <p>Manajemen Buku</p>
             <p>Nomor Transaksi: {{ $loan->id }}</p>
         </div>
 
@@ -121,16 +121,16 @@
             <div class="section">
                 <div class="section-title">DATA PEMINJAMAN</div>
                 <div class="info-row">
-                    <div class="info-label">Alat/Barang</div>
-                    <div class="info-value">: {{ $loan->tool->nama_alat ?? '-' }}</div>
+                    <div class="info-label">Buku/Barang</div>
+                    <div class="info-value">: {{ $loan->book->judul ?? '-' }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Kategori</div>
-                    <div class="info-value">: {{ $loan->tool->category->nama_kategori ?? '-' }}</div>
+                    <div class="info-value">: {{ $loan->book->category->nama_kategori ?? '-' }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Jurusan</div>
-                    <div class="info-value">: {{ $loan->tool->jurusan ?? '-' }}</div>
+                    <div class="info-value">: {{ $loan->book->kategori ?? '-' }}</div>
                 </div>
                 <div class="info-row">
                     <div class="info-label">Jumlah</div>
@@ -187,8 +187,8 @@
                 <p style="font-size: 11px; line-height: 1.6; padding: 10px;">
                     • Harap kembalikan barang tepat waktu sesuai tanggal tenggat pengembalian<br/>
                     • Jika terlambat, denda akan dikenakan otomatis per hari<br/>
-                    • Barang harus dikembalikan dalam kondisi baik dan bersih<br/>
-                    • Mohon konfirmasi penerimaan barang dengan petugas<br/>
+                    • Barang harus dikembalikan dalam tahun baik dan bersih<br/>
+                    • Mohon konfirmasi penerimaan barang dengan admin<br/>
                     • Simpan struk ini sebagai bukti peminjaman
                 </p>
             </div>

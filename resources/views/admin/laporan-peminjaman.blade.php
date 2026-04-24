@@ -1,4 +1,4 @@
-@extends('layouts.petugas')
+@extends('layouts.admin')
 
 @section('content')
 <div class="p-6" style="background-color: #FFF7E6;">
@@ -11,7 +11,7 @@
 
         <!-- Filter -->
         <div class="bg-white rounded-lg shadow p-6 mb-6">
-            <form method="GET" action="{{ route('petugas.laporan-peminjaman') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <form method="GET" action="{{ route('admin.laporan-peminjaman') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <!-- Filter Siswa -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Siswa</label>
@@ -25,14 +25,14 @@
                     </select>
                 </div>
 
-                <!-- Filter Alat -->
+                <!-- Filter Buku -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Alat</label>
-                    <select name="tool_id" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-600">
-                        <option value="">-- Semua Alat --</option>
-                        @foreach($tools as $tool)
-                            <option value="{{ $tool->id }}" {{ request('tool_id') == $tool->id ? 'selected' : '' }}>
-                                {{ $tool->nama_alat }}
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Buku</label>
+                    <select name="book_id" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-600">
+                        <option value="">-- Semua Buku --</option>
+                        @foreach($books as $book)
+                            <option value="{{ $book->id }}" {{ request('book_id') == $book->id ? 'selected' : '' }}>
+                                {{ $book->judul }}
                             </option>
                         @endforeach
                     </select>
@@ -55,7 +55,7 @@
                     <button type="submit" class="flex-1 px-4 py-2 text-gray-800 font-semibold rounded-lg transition" style="background: #CDEDEA;">
                         🔍 Filter
                     </button>
-                    <a href="{{ route('petugas.laporan-peminjaman') }}" class="px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white font-semibold rounded-lg transition">
+                    <a href="{{ route('admin.laporan-peminjaman') }}" class="px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white font-semibold rounded-lg transition">
                         Reset
                     </a>
                 </div>
@@ -71,19 +71,19 @@
             <div class="bg-white rounded-lg shadow p-4">
                 <p class="text-gray-600 text-sm">Tanpa Denda</p>
                 <p class="text-3xl font-bold text-green-600">
-                    {{ \App\Models\Loan::where('status', 'returned')->where('denda', 0)->count() }}
+                    {{ \App\Models\Loan::whereIn('status', ['returned', 'selesai'])->where('denda', 0)->count() }}
                 </p>
             </div>
             <div class="bg-white rounded-lg shadow p-4">
                 <p class="text-gray-600 text-sm">Ada Denda</p>
                 <p class="text-3xl font-bold text-red-600">
-                    {{ \App\Models\Loan::where('status', 'returned')->where('denda', '>', 0)->count() }}
+                    {{ \App\Models\Loan::whereIn('status', ['returned', 'selesai'])->where('denda', '>', 0)->count() }}
                 </p>
             </div>
             <div class="bg-white rounded-lg shadow p-4">
                 <p class="text-gray-600 text-sm">Total Denda</p>
                 <p class="text-3xl font-bold text-orange-600">
-                    Rp {{ number_format(\App\Models\Loan::where('status', 'returned')->sum('denda'), 0, ',', '.') }}
+                    Rp {{ number_format(\App\Models\Loan::whereIn('status', ['returned', 'selesai'])->sum('denda'), 0, ',', '.') }}
                 </p>
             </div>
         </div>
@@ -96,12 +96,12 @@
                         <tr>
                             <th class="px-6 py-3 text-left text-sm font-semibold">No</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Siswa</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold">Alat</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold">Buku</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Jumlah</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Tanggal Pinjam</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Target Kembali</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Tanggal Kembali</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold">Status Alat</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold">Status Buku</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Denda</th>
                             <th class="px-6 py-3 text-left text-sm font-semibold">Aksi</th>
                         </tr>
@@ -111,17 +111,17 @@
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ ($loans->currentPage() - 1) * 20 + $loop->iteration }}</td>
                                 <td class="px-6 py-4 text-sm font-semibold text-gray-900">{{ $loan->user->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-700">{{ $loan->tool->nama_alat ?? '-' }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-700">{{ $loan->book->judul ?? '-' }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ $loan->jumlah }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ \Carbon\Carbon::parse($loan->tanggal_pinjam)->format('d M Y') }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ $loan->tanggal_kembali_target ? \Carbon\Carbon::parse($loan->tanggal_kembali_target)->format('d M Y') : '-' }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ \Carbon\Carbon::parse($loan->tanggal_kembali)->format('d M Y') }}</td>
                                 <td class="px-6 py-4 text-sm">
-                                    @if ($loan->status_alat === 'baik')
+                                    @if ($loan->status_buku === 'baik')
                                         <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-semibold">✓ Baik</span>
-                                    @elseif ($loan->status_alat === 'rusak')
+                                    @elseif ($loan->status_buku === 'rusak')
                                         <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-semibold">⚠️ Rusak</span>
-                                    @elseif ($loan->status_alat === 'hilang')
+                                    @elseif ($loan->status_buku === 'hilang')
                                         <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-semibold">✗ Hilang</span>
                                     @else
                                         <span class="px-2 py-1 bg-gray-200 text-gray-800 rounded text-xs font-semibold flex flex-col items-center leading-tight" style="min-width:48px;">
@@ -142,7 +142,7 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 text-sm">
-                                    <a href="{{ route('petugas.cetak-pengembalian', $loan->id) }}" target="_blank" class="inline-block px-4 py-2 text-gray-800 text-xs font-semibold rounded-lg transition" style="background: #CDEDEA;">
+                                    <a href="{{ route('admin.cetak-pengembalian', $loan->id) }}" target="_blank" class="inline-block px-4 py-2 text-gray-800 text-xs font-semibold rounded-lg transition" style="background: #CDEDEA;">
                                         🖨️ Cetak
                                     </a>
                                 </td>
@@ -169,7 +169,7 @@
 <style>
     @media print {
         /* Hide elemen yang tidak perlu di print */
-        .sidebar-petugas,
+        .sidebar-admin,
         .mt-8,
         .bg-white.rounded-lg.shadow.p-6.mb-6,
         .px-6.py-3 a,

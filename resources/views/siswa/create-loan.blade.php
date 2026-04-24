@@ -5,10 +5,10 @@
 <!-- Header -->
 <div class="mb-8 rounded-lg p-8 shadow-lg" style="background-color: #CDEDEA;">
     <h1 class="text-3xl font-bold drop-shadow-md" style="color: #374151;">
-        ➕ Ajukan Pinjaman Alat
+        ➕ Ajukan Pinjaman Buku
     </h1>
     <p class="mt-2 drop-shadow-sm" style="color: #374151;">
-        Isi form di bawah untuk meminjam alat yang Anda butuhkan
+        Isi form di bawah untuk meminjam buku yang Anda butuhkan
     </p>
 </div>
 
@@ -28,8 +28,26 @@
     </div>
 @endif
 
+@php
+    $overdueLoansCount = \App\Models\Loan::where('user_id', auth()->id())
+        ->where('status', 'approved')
+        ->whereNotNull('tanggal_kembali_target')
+        ->where('tanggal_kembali_target', '<', now())
+        ->count();
+@endphp
+
+@if($overdueLoansCount > 0)
+    <div class="mb-6 p-6 rounded-lg border flex items-center gap-4" style="background-color: #FFE5E5; border-color: #FF6B6B;">
+        <span class="text-3xl">⚠️</span>
+        <div>
+            <h2 class="text-lg font-bold" style="color: #C92A2A;">Peminjaman Diblokir</h2>
+            <p style="color: #C92A2A;">Anda harus mengembalikan buku yang terlambat sebelum dapat mengajukan pinjaman baru.</p>
+        </div>
+    </div>
+@endif
+
 <div class="rounded-lg shadow-lg p-8 max-w-2xl" style="background-color: #DCEBFA;">
-    <form method="POST" action="{{ route('siswa.loans.store') }}" class="space-y-6">
+    <form method="POST" action="{{ route('siswa.loans.store') }}" class="space-y-6 {{ $overdueLoansCount > 0 ? 'opacity-50 pointer-events-none' : '' }}">
         @csrf
 
         <div>
@@ -42,18 +60,18 @@
         </div>
 
         <div>
-            <label class="block text-sm font-semibold mb-2" style="color: #374151;">Pilih Alat</label>
-            <select name="tool_id" required
+            <label class="block text-sm font-semibold mb-2" style="color: #374151;">Pilih Buku</label>
+            <select name="book_id" required
                     class="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                     style="background-color: #FFF7E6; color: #374151;">
-                <option value="">-- Pilih Alat --</option>
-                @foreach($tools as $tool)
-                    <option value="{{ $tool->id }}" {{ old('tool_id') == $tool->id ? 'selected' : '' }}>
-                        {{ $tool->nama_alat }} (Stok: {{ $tool->stok }})
+                <option value="">-- Pilih Buku --</option>
+                @foreach($books as $book)
+                    <option value="{{ $book->id }}" {{ old('book_id') == $book->id ? 'selected' : '' }}>
+                        {{ $book->judul }} (Stok: {{ $book->stok }})
                     </option>
                 @endforeach
             </select>
-            @error('tool_id')
+            @error('book_id')
                 <p style="color: #C92A2A; font-size: 0.875rem; margin-top: 0.25rem;">{{ $message }}</p>
             @enderror
         </div>

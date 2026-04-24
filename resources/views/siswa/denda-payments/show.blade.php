@@ -27,7 +27,7 @@
         <!-- Status Badge -->
         <div class="mb-6 flex gap-2 flex-wrap">
             @if ($dendaPayment->status === 'menunggu_verifikasi')
-                <span class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full text-sm font-bold">⏳ Menunggu Verifikasi Petugas</span>
+                <span class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full text-sm font-bold">⏳ Menunggu Verifikasi Admin</span>
             @elseif ($dendaPayment->status === 'terverifikasi')
                 <span class="px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-bold">✓ Pembayaran Terverifikasi</span>
             @else
@@ -49,8 +49,8 @@
             <h2 class="text-xl font-bold text-gray-900 mb-4">Informasi Pembayaran</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="border-l-4 border-blue-600 pl-4">
-                    <p class="text-gray-600 text-sm">Alat yang Dipinjam</p>
-                    <p class="text-lg font-semibold text-gray-900">{{ $dendaPayment->loan->tool->nama }}</p>
+                    <p class="text-gray-600 text-sm">Buku yang Dipinjam</p>
+                    <p class="text-lg font-semibold text-gray-900">{{ $dendaPayment->loan->book->nama }}</p>
                 </div>
                 <div class="border-l-4 border-blue-600 pl-4">
                     <p class="text-gray-600 text-sm">Tanggal Pembayaran</p>
@@ -88,11 +88,11 @@
             </div>
         @endif
 
-        <!-- Catatan Petugas (Jika Ditolak) -->
-        @if ($dendaPayment->status === 'ditolak' && $dendaPayment->catatan_petugas)
+        <!-- Catatan Admin (Jika Ditolak) -->
+        @if ($dendaPayment->status === 'ditolak' && $dendaPayment->catatan_admin)
             <div class="bg-red-50 border-2 border-red-200 rounded-lg p-6 mb-6">
-                <h2 class="text-lg font-bold text-red-900 mb-2">Catatan Petugas</h2>
-                <p class="text-red-800">{{ $dendaPayment->catatan_petugas }}</p>
+                <h2 class="text-lg font-bold text-red-900 mb-2">Catatan Admin</h2>
+                <p class="text-red-800">{{ $dendaPayment->catatan_admin }}</p>
             </div>
         @endif
 
@@ -101,7 +101,7 @@
             <div class="bg-green-50 border-2 border-green-200 rounded-lg p-6 mb-6">
                 <h2 class="text-lg font-bold text-green-900 mb-3">✓ Pembayaran Terverifikasi</h2>
                 <div class="space-y-2 text-green-800">
-                    <p><strong>Diverifikasi oleh:</strong> {{ $dendaPayment->petugasVerifikasi->name ?? 'Petugas' }}</p>
+                    <p><strong>Diverifikasi oleh:</strong> {{ $dendaPayment->adminVerifikasi->name ?? 'Admin' }}</p>
                     <p><strong>Tanggal Verifikasi:</strong> {{ $dendaPayment->tanggal_verifikasi?->format('d M Y H:i') ?? '-' }}</p>
                 </div>
             </div>
@@ -112,7 +112,7 @@
             <p class="text-sm text-blue-800">
                 <strong>📝 Catatan:</strong> 
                 @if ($dendaPayment->status === 'menunggu_verifikasi')
-                    Pembayaran Anda sedang diproses oleh petugas. Tunggu sampai petugas memverifikasi bukti pembayaran Anda.
+                    Pembayaran Anda sedang diproses oleh admin. Tunggu sampai admin memverifikasi bukti pembayaran Anda.
                 @elseif ($dendaPayment->status === 'terverifikasi')
                     Pembayaran Anda telah terverifikasi. Denda telah berkurang sesuai dengan jumlah yang Anda bayarkan.
                 @else
